@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เลือกฟังเพลง ท๊อป พสุพัจจ์ | จ้วดจ้าด Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Prompt", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #2c2f5f, #060712 55%, #020308);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      background: rgba(10, 10, 22, 0.92);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      opacity: 0.85;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .player-card {
+      background: radial-gradient(circle at top left, #272c5a 0%, #121326 45%, #050610 100%);
+      border-radius: 18px;
+      padding: 14px 14px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .player-sub {
+      font-size: 0.8rem;
+      opacity: 0.75;
+    }
+
+    .now-playing {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .now-playing span {
+      opacity: 0.65;
+    }
+
+    .player-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .songs-card {
+      background: linear-gradient(135deg, rgba(26, 27, 42, 0.98), rgba(12, 13, 24, 0.98));
+      border-radius: 18px;
+      padding: 14px 14px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 420px;
+      overflow: hidden;
+    }
+
+    .songs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .songs-header h2 {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .songs-header span {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .songs-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .song-item {
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.07s, border 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .song-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .song-item.active {
+      background: rgba(119, 221, 255, 0.12);
+      border-color: rgba(119, 221, 255, 0.7);
+      box-shadow: 0 0 18px rgba(119, 221, 255, 0.35);
+    }
+
+    .song-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .song-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .song-meta {
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    .song-button {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.3);
+      text-decoration: none;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .song-button:hover {
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    footer {
+      font-size: 0.7rem;
+      opacity: 0.65;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    footer a {
+      color: #b1e4ff;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-title">เลือกฟังเพลง ท๊อป พสุพัจจ์</div>
+        <div class="brand-sub">จ้วดจ้าด Studio · Official Playlist (YouTube)</div>
+      </div>
+      <div class="pill">JUADJARD STUDIO MUSIC LINK</div>
+    </header>
+
+    <div class="content">
+      <!-- PLAYER ด้านซ้าย -->
+      <section class="player-card">
+        <div class="player-header">
+          <div>
+            <div class="player-title">Now Playing</div>
+            <div class="player-sub">เล่นผ่าน YouTube ในหน้านี้</div>
+          </div>
+        </div>
+        <div class="now-playing">
+          <span>เพลงที่กำลังเล่น:</span>
+          <strong id="nowPlayingText">ถ่าแหน่เด้อความฝัน</strong>
+        </div>
+        <div class="player-frame">
+          <iframe
+            id="playerFrame"
+            src="https://www.youtube.com/embed/nRSYKi_4Veo"
+            title="YouTube video player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- LIST เพลงด้านขวา -->
+      <section class="songs-card">
+        <div class="songs-header">
+          <h2>รายชื่อเพลง</h2>
+          <span>คลิกเพื่อเปลี่ยนเพลงด้านซ้าย</span>
+        </div>
+        <ul class="songs-list">
+          <li class="song-item active" data-title="ถ่าแหน่เด้อความฝัน" data-embed="https://www.youtube.com/embed/nRSYKi_4Veo">
+            <div class="song-main">
+              <div class="song-title">ถ่าแหน่เด้อความฝัน</div>
+              <div class="song-meta">ท๊อป พสุพัจจ์ · Official MV</div>
+            </div>
+            <a
+              class="song-button"
+              href="https://youtu.be/nRSYKi_4Veo?si=htFlEiG5qELMjfo3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              เปิดใน YouTube
+            </a>
+          </li>
+
+          <li class="song-item" data-title="รับจบความเจ็บ" data-embed="https://www.youtube.com/embed/UQ58l7SPFrU">
+            <div class="song-main">
+              <div class="song-title">รับจบความเจ็บ</div>
+              <div class="song-meta">ท๊อป พสุพัจจ์ · Official MV</div>
+            </div>
+            <a
+              class="song-button"
+              href="https://youtu.be/UQ58l7SPFrU?si=CopyG3GKA_7xSeVX"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              เปิดใน YouTube
+            </a>
+          </li>
+
+          <li class="song-item" data-title="แคมป์คนงาน" data-embed="https://www.youtube.com/embed/X9t8EztxjHM">
+            <div class="song-main">
+              <div class="song-title">แคมป์คนงาน</div>
+              <div class="song-meta">ท๊อป พสุพัจจ์ · Official MV</div>
+            </div>
+            <a
+              class="song-button"
+              href="https://youtu.be/X9t8EztxjHM?si=GSdimgbgJCgaOKNK"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              เปิดใน YouTube
+            </a>
+          </li>
+
+          <li class="song-item" data-title="วาเลนไทน์ปีใด๋ปีนั้น" data-embed="https://www.youtube.com/embed/qZz5PP9h1ks">
+            <div class="song-main">
+              <div class="song-title">วาเลนไทน์ปีใด๋ปีนั้น</div>
+              <div class="song-meta">ท๊อป พสุพัจจ์ · Official MV</div>
+            </div>
+            <a
+              class="song-button"
+              href="https://youtu.be/qZz5PP9h1ks?si=jHm17MIpRLRvMiZH"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              เปิดใน YouTube
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <footer>
+      จัดเพลย์ลิสต์โดย จ้วดจ้าด Studio · ฟังผ่าน YouTube อย่างเป็นทางการ
+    </footer>
+  </div>
+
+  <script>
+    const songItems = document.querySelectorAll(".song-item");
+    const playerFrame = document.getElementById("playerFrame");
+    const nowPlayingText = document.getElementById("nowPlayingText");
+
+    songItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        const embedUrl = item.getAttribute("data-embed");
+        const title = item.getAttribute("data-title");
+
+        // เปลี่ยนวิดีโอ
+        playerFrame.src = embedUrl + "?autoplay=1";
+        nowPlayingText.textContent = title;
+
+        // ไฮไลต์เพลงที่เลือก
+        songItems.forEach((el) => el.classList.remove("active"));
+        item.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
